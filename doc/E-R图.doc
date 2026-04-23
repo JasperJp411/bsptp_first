@@ -1,0 +1,172 @@
+erDiagram
+    TEACHERS {
+        BIGINT id PK
+        VARCHAR name
+        VARCHAR email
+        VARCHAR phone
+        VARCHAR title
+        VARCHAR experience
+        VARCHAR position
+        TEXT description
+        TINYINT is_deleted
+    }
+
+    COURSES {
+        BIGINT id PK
+        VARCHAR name
+        TEXT description
+        BIGINT teacher_id FK
+        BIGINT duration
+        VARCHAR type
+        VARCHAR category
+        TINYINT is_deleted
+    }
+
+    CHAPTERS {
+        BIGINT id PK
+        BIGINT course_id FK
+        VARCHAR name
+        INT sort_num
+        TEXT description
+        BIGINT duration
+        BIGINT file_id FK
+    }
+
+    FILES {
+        BIGINT id PK
+        VARCHAR name
+        VARCHAR type
+        BIGINT size
+        VARCHAR url
+        TINYINT is_deleted
+    }
+
+    TAGS {
+        BIGINT id PK
+        VARCHAR name
+        TINYINT is_deleted
+    }
+
+    QUESTIONS {
+        BIGINT id PK
+        TEXT content
+        TEXT answer
+        ENUM question_type
+        ENUM difficulty
+        BIGINT tag_id FK
+        TINYINT is_deleted
+    }
+
+    EXAMS {
+        BIGINT id PK
+        TINYINT is_course_exam
+        BIGINT course_id FK
+        VARCHAR name
+        TEXT description
+        BIGINT duration
+        INT total_score
+        INT pass_score
+        DATETIME start_time
+        DATETIME end_time
+        TINYINT is_private
+    }
+
+    USERS {
+        BIGINT id PK
+        VARCHAR username
+        VARCHAR password
+        ENUM role
+        VARCHAR email
+        VARCHAR institution
+        VARCHAR title
+        VARCHAR experience
+        VARCHAR position
+        TINYINT is_deleted
+        ENUM status
+        TEXT reject_reason
+    }
+
+    ATTACHMENTS {
+        BIGINT id PK
+        BIGINT chapter_id FK
+        BIGINT file_id FK
+        TINYINT is_deleted
+    }
+
+    EXAM_QUESTIONS {
+        BIGINT id PK
+        BIGINT exam_id FK
+        BIGINT question_id FK
+        INT question_index
+        INT score
+        TINYINT is_deleted
+    }
+
+    CHAPTER_USER_PROGRESS {
+        BIGINT id PK
+        BIGINT chapter_id FK
+        BIGINT user_id FK
+    }
+
+    COURSE_USER_ENROLLMENT {
+        BIGINT id PK
+        BIGINT course_id FK
+        BIGINT user_id FK
+    }
+
+    COMMENTS {
+        BIGINT id PK
+        BIGINT user_id FK
+        BIGINT exam_id FK
+    }
+
+    NOTES {
+        BIGINT id PK
+        BIGINT user_id FK
+        BIGINT exam_id FK
+    }
+
+    EXAM_USER_ATTEMPTS {
+        BIGINT id PK
+        BIGINT exam_id FK
+        BIGINT user_id FK
+    }
+
+    EXAM_USER_ANSWERS {
+        BIGINT id PK
+        BIGINT attempt_id FK
+        BIGINT exam_question_id FK
+    }
+
+    TEACHERS ||--o{ COURSES : teaches
+    COURSES ||--o{ CHAPTERS : contains
+    COURSES ||--o{ EXAMS : has_exams
+
+    FILES ||--o{ CHAPTERS : used_in_video
+    FILES ||--o{ ATTACHMENTS : provides_file
+
+    TAGS ||--o{ QUESTIONS : tagged_with
+
+    QUESTIONS ||--o{ EXAM_QUESTIONS : assigned_to
+    EXAMS ||--o{ EXAM_QUESTIONS : contains
+
+    CHAPTERS ||--o{ ATTACHMENTS : has_attachment
+    QUESTIONS ||--o{ ATTACHMENTS : attached_file
+
+    USERS ||--o{ CHAPTER_USER_PROGRESS : tracks
+    CHAPTERS ||--o{ CHAPTER_USER_PROGRESS : progress_for
+
+    USERS ||--o{ COURSE_USER_ENROLLMENT : enrolls
+    COURSES ||--o{ COURSE_USER_ENROLLMENT : enrolled_by
+
+    USERS ||--o{ COMMENTS : writes
+    EXAMS ||--o{ COMMENTS : commented_on
+
+    USERS ||--o{ NOTES : writes
+    EXAMS ||--o{ NOTES : noted_on
+
+    USERS ||--o{ EXAM_USER_ATTEMPTS : attempts
+    EXAMS ||--o{ EXAM_USER_ATTEMPTS : attempted_in
+
+    EXAM_USER_ATTEMPTS ||--o{ EXAM_USER_ANSWERS : submits
+    EXAM_QUESTIONS ||--o{ EXAM_USER_ANSWERS : answered_for
